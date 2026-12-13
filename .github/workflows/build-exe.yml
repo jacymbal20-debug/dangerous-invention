@@ -1,4 +1,4 @@
-name: Build Windows EXE Release
+name: Build Windows EXE & Android APK Release
 
 on:
   push:
@@ -27,21 +27,16 @@ jobs:
         run: |
           @'
           const { app, BrowserWindow } = require('electron');
-          const path = require('path');
-
           function createWindow() {
             const win = new BrowserWindow({
               width: 1024,
               height: 768,
               autoHideMenuBar: true,
               backgroundColor: '#111111',
-              webPreferences: {
-                contextIsolation: true
-              }
+              webPreferences: { contextIsolation: true }
             });
             win.loadFile('index.html');
           }
-
           app.whenReady().then(createWindow);
           app.on('window-all-closed', () => app.quit());
           '@ | Set-Content -Path main.js -Encoding UTF8
@@ -60,9 +55,7 @@ jobs:
                 "dangerous-invention.swf",
                 "mobile-controls.js"
               ],
-              "win": {
-                "target": "portable"
-              }
+              "win": { "target": "portable" }
             }
           }
           '@ | Set-Content -Path package.json -Encoding UTF8
@@ -77,8 +70,49 @@ jobs:
         shell: pwsh
         run: Compress-Archive -Path "dist\*.exe" -DestinationPath "Dangerous-Invention-Windows.zip" -Force
 
-      - name: Upload ZIP to Release
+      - name: Upload Windows ZIP to Release
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
           files: Dangerous-Invention-Windows.zip
+
+  build-android:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository files
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Prepare web folder & Capacitor Android project
+        run: |
+          mkdir -p www
+          cp index.html dangerous-invention.swf mobile-controls.js www/
+          npm init -y
+          npm install @capacitor/core @capacitor/cli @capacitor/android
+          npx cap init "Dangerous Invention" "com.a10.dangerousinvention" --web-dir=www
+          npx cap add android
+          sed -i 's/<activity/<activity android:screenOrientation="landscape"/' android/app/src/main/AndroidManifest.xml
+
+      - name: Build Android APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk ../Dangerous-Invention-Android.apk
+
+      - name: Upload Android APK to Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: Dangerous-Invention-Android.apk
