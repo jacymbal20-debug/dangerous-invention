@@ -5,16 +5,32 @@
   <title>Dangerous Invention - Play Online Free (A10 Flash Game)</title>
   <meta name="description" content="Play Dangerous Invention online free in your browser. Classic 2013 A10 scientist escape Flash puzzle game powered by Ruffle emulator.">
   <style>
-    body { margin: 0; background: #111; color: #ccc; font-family: sans-serif; display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: 100vh; }
-    embed, ruffle-player { width: 90vw; height: 82vh; max-width: 1066px; max-height: 800px; margin-top: 10px; }
-    .info { max-width: 800px; text-align: center; padding: 12px; font-size: 14px; color: #888; }
-    h1 { font-size: 18px; color: #ddd; margin: 0 0 6px 0; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: #111;
+      overflow: hidden;
+    }
+    embed, ruffle-player {
+      display: block;
+      width: 100vw;
+      height: 100vh;
+    }
+    .seo-text {
+      position: absolute;
+      left: -9999px;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+    }
   </style>
   <script src="https://unpkg.com"></script>
 </head>
 <body>
-  <embed src="dangerous-invention.swf">
-  <div class="info">
+  <embed src="dangerous-invention.swf" width="100%" height="100%">
+  <div class="seo-text">
     <h1>Dangerous Invention (A10 Flash Game)</h1>
     <p>Play the classic 2013 laboratory escape puzzle game Dangerous Invention directly in your browser without Flash Player.</p>
   </div>
