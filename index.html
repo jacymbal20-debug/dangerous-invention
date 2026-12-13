@@ -57,6 +57,27 @@
       letterbox: "on",
       contextMenu: "off"
     };
+
+    // Stabilize mobile taps by ignoring micro-movements under 15px
+    let startX = 0, startY = 0, isTap = false;
+    window.addEventListener("pointerdown", (e) => {
+      if (e.pointerType === "touch") {
+        startX = e.clientX;
+        startY = e.clientY;
+        isTap = true;
+      }
+    }, true);
+
+    window.addEventListener("pointermove", (e) => {
+      if (isTap && e.pointerType === "touch") {
+        const dist = Math.hypot(e.clientX - startX, e.clientY - startY);
+        if (dist < 15) {
+          e.stopImmediatePropagation();
+        } else {
+          isTap = false;
+        }
+      }
+    }, true);
   </script>
   <script src="https://unpkg.com/@ruffle-rs/ruffle"></script>
 </head>
