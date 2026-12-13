@@ -2,6 +2,7 @@
 <html>
 <head>
   <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Dangerous Invention - Play Online Free (A10 Flash Game)</title>
   <meta name="description" content="Play Dangerous Invention online free in your browser. Classic 2013 A10 scientist escape Flash puzzle game powered by Ruffle emulator.">
   <style>
@@ -12,11 +13,16 @@
       height: 100%;
       background: #111;
       overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
     }
     embed, ruffle-player {
       display: block;
       width: 100vw;
-      height: 100vh;
+      height: 100dvh;
+      max-width: 100%;
+      max-height: 100%;
     }
     .seo-text {
       position: absolute;
@@ -26,7 +32,7 @@
       overflow: hidden;
     }
   </style>
-  <script src="https://unpkg.com/@ruffle-rs/ruffle"></script>
+  <script src="https://unpkg.com"></script>
 </head>
 <body>
   <embed src="dangerous-invention.swf" width="100%" height="100%">
