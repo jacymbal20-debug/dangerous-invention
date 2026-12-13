@@ -58,24 +58,41 @@
       contextMenu: "off"
     };
 
-    // Stabilize mobile taps by ignoring micro-movements under 15px
-    let startX = 0, startY = 0, isTap = false;
+    let startX = 0, startY = 0, isTap = false, syntheticMove = false;
+
     window.addEventListener("pointerdown", (e) => {
       if (e.pointerType === "touch") {
         startX = e.clientX;
         startY = e.clientY;
         isTap = true;
+        syntheticMove = true;
+        e.target.dispatchEvent(new PointerEvent("pointermove", {
+          bubbles: true,
+          cancelable: true,
+          clientX: startX,
+          clientY: startY,
+          pointerId: e.pointerId,
+          pointerType: "mouse"
+        }));
+        syntheticMove = false;
       }
     }, true);
 
     window.addEventListener("pointermove", (e) => {
+      if (syntheticMove) return;
       if (isTap && e.pointerType === "touch") {
         const dist = Math.hypot(e.clientX - startX, e.clientY - startY);
-        if (dist < 15) {
+        if (dist < 25) {
           e.stopImmediatePropagation();
         } else {
           isTap = false;
         }
+      }
+    }, true);
+
+    window.addEventListener("pointerup", (e) => {
+      if (isTap && e.pointerType === "touch") {
+        isTap = false;
       }
     }, true);
   </script>
