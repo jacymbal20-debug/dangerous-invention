@@ -16,6 +16,9 @@
       display: flex;
       justify-content: center;
       align-items: center;
+      touch-action: none;
+      -webkit-user-select: none;
+      user-select: none;
     }
     embed, ruffle-player {
       display: block;
@@ -23,6 +26,21 @@
       height: 100dvh;
       max-width: 100%;
       max-height: 100%;
+      touch-action: none;
+    }
+    #fs-btn {
+      position: fixed;
+      top: 10px;
+      right: 10px;
+      z-index: 9999;
+      background: rgba(0, 0, 0, 0.6);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-family: sans-serif;
+      font-size: 13px;
+      cursor: pointer;
     }
     .seo-text {
       position: absolute;
@@ -32,9 +50,18 @@
       overflow: hidden;
     }
   </style>
+  <script>
+    window.RufflePlayer = window.RufflePlayer || {};
+    window.RufflePlayer.config = {
+      quality: "high",
+      letterbox: "on",
+      contextMenu: "off"
+    };
+  </script>
   <script src="https://unpkg.com/@ruffle-rs/ruffle"></script>
 </head>
 <body>
+  <button id="fs-btn" onclick="document.documentElement.requestFullscreen?.()">⛶ Fullscreen</button>
   <embed src="dangerous-invention.swf" width="100%" height="100%">
   <div class="seo-text">
     <h1>Dangerous Invention (A10 Flash Game)</h1>
