@@ -1,0 +1,84 @@
+name: Build Windows EXE Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository files
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Create Electron wrapper files
+        shell: pwsh
+        run: |
+          @'
+          const { app, BrowserWindow } = require('electron');
+          const path = require('path');
+
+          function createWindow() {
+            const win = new BrowserWindow({
+              width: 1024,
+              height: 768,
+              autoHideMenuBar: true,
+              backgroundColor: '#111111',
+              webPreferences: {
+                contextIsolation: true
+              }
+            });
+            win.loadFile('index.html');
+          }
+
+          app.whenReady().then(createWindow);
+          app.on('window-all-closed', () => app.quit());
+          '@ | Set-Content -Path main.js -Encoding UTF8
+
+          @'
+          {
+            "name": "dangerous-invention",
+            "productName": "Dangerous Invention",
+            "version": "1.0.0",
+            "main": "main.js",
+            "build": {
+              "appId": "com.a10.dangerousinvention",
+              "files": [
+                "main.js",
+                "index.html",
+                "dangerous-invention.swf",
+                "mobile-controls.js"
+              ],
+              "win": {
+                "target": "portable"
+              }
+            }
+          }
+          '@ | Set-Content -Path package.json -Encoding UTF8
+
+      - name: Install Electron & Builder
+        run: npm install --save-dev electron electron-builder
+
+      - name: Build Windows Portable EXE
+        run: npx electron-builder --win portable
+
+      - name: Zip the EXE
+        shell: pwsh
+        run: Compress-Archive -Path "dist\*.exe" -DestinationPath "Dangerous-Invention-Windows.zip" -Force
+
+      - name: Upload ZIP to Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: Dangerous-Invention-Windows.zip
