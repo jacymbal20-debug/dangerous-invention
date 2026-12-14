@@ -4,6 +4,9 @@ on:
   push:
     tags:
       - 'v*'
+      - 'V*'
+  release:
+    types: [published]
   workflow_dispatch:
 
 permissions:
@@ -12,65 +15,28 @@ permissions:
 jobs:
   build-windows:
     runs-on: windows-latest
-
     steps:
-      - name: Checkout repository files
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: '20'
 
-      - name: Create Electron wrapper files
+      - name: Create Electron files
         shell: pwsh
         run: |
-          @'
-          const { app, BrowserWindow } = require('electron');
-          function createWindow() {
-            const win = new BrowserWindow({
-              width: 1024,
-              height: 768,
-              autoHideMenuBar: true,
-              backgroundColor: '#111111',
-              webPreferences: { contextIsolation: true }
-            });
-            win.loadFile('index.html');
-          }
-          app.whenReady().then(createWindow);
-          app.on('window-all-closed', () => app.quit());
-          '@ | Set-Content -Path main.js -Encoding UTF8
+          Set-Content -Path main.js -Value "const { app, BrowserWindow } = require('electron'); app.whenReady().then(() => { const w = new BrowserWindow({ width: 1024, height: 768, autoHideMenuBar: true, backgroundColor: '#111111' }); w.loadFile('index.html'); }); app.on('window-all-closed', () => app.quit());"
+          Set-Content -Path package.json -Value '{"name":"dangerous-invention","productName":"Dangerous Invention","version":"1.0.0","main":"main.js","build":{"appId":"com.a10.dangerousinvention","files":["main.js","index.html","dangerous-invention.swf","mobile-controls.js"],"win":{"target":"portable"}}}'
 
-          @'
-          {
-            "name": "dangerous-invention",
-            "productName": "Dangerous Invention",
-            "version": "1.0.0",
-            "main": "main.js",
-            "build": {
-              "appId": "com.a10.dangerousinvention",
-              "files": [
-                "main.js",
-                "index.html",
-                "dangerous-invention.swf",
-                "mobile-controls.js"
-              ],
-              "win": { "target": "portable" }
-            }
-          }
-          '@ | Set-Content -Path package.json -Encoding UTF8
+      - name: Build EXE
+        run: |
+          npm install --save-dev electron electron-builder
+          npx electron-builder --win portable
 
-      - name: Install Electron & Builder
-        run: npm install --save-dev electron electron-builder
-
-      - name: Build Windows Portable EXE
-        run: npx electron-builder --win portable
-
-      - name: Zip the EXE
+      - name: Zip EXE
         shell: pwsh
         run: Compress-Archive -Path "dist\*.exe" -DestinationPath "Dangerous-Invention-Windows.zip" -Force
 
-      - name: Upload Windows ZIP to Release
+      - name: Upload Windows ZIP
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
@@ -78,23 +44,17 @@ jobs:
 
   build-android:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout repository files
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: '20'
-
-      - name: Setup Java 21
-        uses: actions/setup-java@v4
+      - uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
           java-version: '21'
 
-      - name: Prepare web folder & Capacitor Android project
+      - name: Build Android APK
         run: |
           mkdir -p www
           cp index.html dangerous-invention.swf mobile-controls.js www/
@@ -103,16 +63,12 @@ jobs:
           npx cap init "Dangerous Invention" "com.a10.dangerousinvention" --web-dir=www
           npx cap add android
           sed -i 's/<activity/<activity android:screenOrientation="landscape"/' android/app/src/main/AndroidManifest.xml
-          sed -i 's|mavenCentral()|maven { url "https://googleapis.com" }\n        mavenCentral()|' android/build.gradle
-
-      - name: Build Android APK
-        run: |
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon --max-workers=2
           cp app/build/outputs/apk/debug/app-debug.apk ../Dangerous-Invention-Android.apk
 
-      - name: Upload Android APK to Release
+      - name: Upload Android APK
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
