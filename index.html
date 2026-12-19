@@ -54,17 +54,16 @@
       color: #ccc;
     }
     .info h1, .info h2 { color: #fff; }
-    .player-wrap:fullscreen,
-    .player-wrap:-webkit-full-screen {
+    html.is-fullscreen .topbar,
+    html.is-fullscreen .info {
+      display: none;
+    }
+    html.is-fullscreen .player-wrap {
       width: 100vw;
       height: 100dvh;
       max-width: none;
       margin: 0;
       aspect-ratio: auto;
-    }
-    .player-wrap:fullscreen ~ .info,
-    .player-wrap:-webkit-full-screen ~ .info {
-      display: none;
     }
   </style>
   <script>
@@ -81,7 +80,7 @@
 <body>
   <header class="topbar">
     <a class="btn" href="https://github.com/jacymbal20-debug/dangerous-invention/releases/tag/v1" target="_blank" rel="noopener noreferrer">Download .exe or .apk</a>
-    <button class="btn" type="button" onclick="toggleGameFullscreen()">Fullscreen</button>
+    <button class="btn" type="button" onclick="toggleDocFullscreen()">Fullscreen</button>
   </header>
 
   <main>
@@ -97,15 +96,22 @@
   </main>
 
   <script>
-    function toggleGameFullscreen() {
-      const target = document.querySelector(".player-wrap");
-      if (!target) return;
-      if (document.fullscreenElement) {
-        document.exitFullscreen?.();
+    function toggleDocFullscreen() {
+      const root = document.documentElement;
+      if (document.fullscreenElement || document.webkitFullscreenElement) {
+        (document.exitFullscreen || document.webkitExitFullscreen)?.call(document);
       } else {
-        (target.requestFullscreen || target.webkitRequestFullscreen)?.call(target);
+        (root.requestFullscreen || root.webkitRequestFullscreen)?.call(root);
       }
     }
+
+    function syncFullscreenClass() {
+      const active = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+      document.documentElement.classList.toggle("is-fullscreen", active);
+    }
+
+    document.addEventListener("fullscreenchange", syncFullscreenClass);
+    document.addEventListener("webkitfullscreenchange", syncFullscreenClass);
   </script>
 </body>
 </html>
