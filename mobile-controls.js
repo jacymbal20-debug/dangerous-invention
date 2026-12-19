@@ -4,7 +4,6 @@
   let startTime = 0;
   let isAutoClicking = false;
 
-  // Locate Ruffle's inner Shadow DOM canvas
   function getRuffleCanvas() {
     const player = document.querySelector("ruffle-player, ruffle-embed");
     if (player && player.shadowRoot) {
@@ -13,8 +12,17 @@
     return null;
   }
 
+  function isUiControl(event) {
+    const path = typeof event.composedPath === "function" ? event.composedPath() : [];
+    const elements = [event.target, ...path].filter((el) => el && el.nodeType === 1);
+    return elements.some((el) =>
+      el.matches?.("header, .topbar, a, button, input, select, textarea, label, [role='button']")
+    );
+  }
+
   document.addEventListener("pointerdown", (e) => {
     if (isAutoClicking || e.pointerType !== "touch") return;
+    if (isUiControl(e)) return;
     startX = e.clientX;
     startY = e.clientY;
     startTime = Date.now();
@@ -22,43 +30,66 @@
 
   document.addEventListener("pointerup", (e) => {
     if (isAutoClicking || e.pointerType !== "touch") return;
+    if (isUiControl(e)) return;
 
-    const target = getRuffleCanvas() || e.composedPath()[0];
+    const canvas = getRuffleCanvas();
+    const pathTarget = typeof e.composedPath === "function" ? e.composedPath()[0] : e.target;
+    const target = canvas || pathTarget;
     if (!target || target.id === "fs-btn") return;
 
     const moveDistance = Math.hypot(e.clientX - startX, e.clientY - startY);
     const tapDuration = Date.now() - startTime;
 
-    // Only assist quick, stationary taps (ignores drags and long presses)
     if (moveDistance < 25 && tapDuration < 400) {
+      isAutoClicking = true;
+
+      const pointerOpts = {
+        bubbles: true,
+        cancelable: true,
+        composed: true,
+        view: window,
+        clientX: startX,
+        clientY: startY,
+        screenX: e.screenX,
+        screenY: e.screenY,
+        pointerId: 1,
+        pointerType: "mouse",
+        isPrimary: true,
+        button: 0
+      };
+
+      const mouseOpts = {
+        bubbles: true,
+        cancelable: true,
+        composed: true,
+        view: window,
+        clientX: startX,
+        clientY: startY,
+        screenX: e.screenX,
+        screenY: e.screenY,
+        button: 0
+      };
+
       setTimeout(() => {
-        isAutoClicking = true;
-        const baseOpts = {
-          bubbles: true,
-          cancelable: true,
-          composed: true,
-          view: window,
-          clientX: startX,
-          clientY: startY,
-          screenX: e.screenX,
-          screenY: e.screenY,
-          pointerId: 1,
-          pointerType: "mouse",
-          isPrimary: true,
-          button: 0
-        };
+        try {
+          target.dispatchEvent(new PointerEvent("pointermove", { ...pointerOpts, buttons: 0 }));
+          target.dispatchEvent(new MouseEvent("mousemove", { ...mouseOpts, buttons: 0 }));
+        } catch {}
 
-        // 1. Hover over the glossy pill button
-        target.dispatchEvent(new PointerEvent("pointermove", { ...baseOpts, buttons: 0 }));
-
-        // 2. Press down after 1 Flash frame (45ms)
         setTimeout(() => {
-          target.dispatchEvent(new PointerEvent("pointerdown", { ...baseOpts, buttons: 1 }));
+          try {
+            target.dispatchEvent(new PointerEvent("pointerdown", { ...pointerOpts, buttons: 1 }));
+            target.dispatchEvent(new MouseEvent("mousedown", { ...mouseOpts, buttons: 1 }));
+          } catch {}
 
-          // 3. Release click after another frame (45ms)
           setTimeout(() => {
-            target.dispatchEvent(new PointerEvent("pointerup", { ...baseOpts, buttons: 0 }));
-            isAutoClicking = false;
+            try {
+              target.dispatchEvent(new PointerEvent("pointerup", { ...pointerOpts, buttons: 0 }));
+              target.dispatchEvent(new MouseEvent("mouseup", { ...mouseOpts, buttons: 0 }));
+              target.dispatchEvent(new MouseEvent("click", { ...mouseOpts, buttons: 0 }));
+            } finally {
+              isAutoClicking = false;
+            }
           }, 45);
         }, 45);
       }, 50);
