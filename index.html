@@ -54,6 +54,18 @@
       color: #ccc;
     }
     .info h1, .info h2 { color: #fff; }
+    .player-wrap:fullscreen,
+    .player-wrap:-webkit-full-screen {
+      width: 100vw;
+      height: 100dvh;
+      max-width: none;
+      margin: 0;
+      aspect-ratio: auto;
+    }
+    .player-wrap:fullscreen ~ .info,
+    .player-wrap:-webkit-full-screen ~ .info {
+      display: none;
+    }
   </style>
   <script>
     window.RufflePlayer = window.RufflePlayer || {};
@@ -69,7 +81,7 @@
 <body>
   <header class="topbar">
     <a class="btn" href="https://github.com/jacymbal20-debug/dangerous-invention/releases/tag/v1" target="_blank" rel="noopener noreferrer">Download .exe or .apk</a>
-    <button class="btn" type="button" onclick="document.documentElement.requestFullscreen?.()">Fullscreen</button>
+    <button class="btn" type="button" onclick="toggleGameFullscreen()">Fullscreen</button>
   </header>
 
   <main>
@@ -83,5 +95,17 @@
       <p>Use mouse or touch controls (via mobile-controls.js) to interact with objects and solve puzzles. Loading times depend on the .swf asset and Ruffle initialization.</p>
     </section>
   </main>
+
+  <script>
+    function toggleGameFullscreen() {
+      const target = document.querySelector(".player-wrap");
+      if (!target) return;
+      if (document.fullscreenElement) {
+        document.exitFullscreen?.();
+      } else {
+        (target.requestFullscreen || target.webkitRequestFullscreen)?.call(target);
+      }
+    }
+  </script>
 </body>
 </html>
