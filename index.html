@@ -1,56 +1,59 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Dangerous Invention - Play Online Free (A10 Flash Game)</title>
-  <meta name="description" content="Play Dangerous Invention online free in your browser. Classic 2013 A10 scientist escape Flash puzzle game powered by Ruffle emulator.">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dangerous Invention - Play Online Free (Flash Game)</title>
+  <meta name="description" content="Play Dangerous Invention online in your browser with Ruffle, read controls, or download the standalone release from GitHub.">
+  <link rel="canonical" href="https://jacymbal20-debug.github.io/dangerous-invention/">
   <style>
+    * { box-sizing: border-box; }
     html, body {
       margin: 0;
       padding: 0;
-      width: 100%;
-      height: 100%;
       background: #111;
-      overflow: hidden;
+      color: #eee;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+    .topbar {
       display: flex;
-      justify-content: center;
+      justify-content: space-between;
       align-items: center;
-      touch-action: none;
-      -webkit-user-select: none;
-      user-select: none;
+      gap: 12px;
+      padding: 10px 14px;
+      background: #181818;
+      border-bottom: 1px solid #2b2b2b;
+    }
+    .btn {
+      color: #fff;
+      background: #242424;
+      border: 1px solid #444;
+      border-radius: 6px;
+      padding: 7px 12px;
+      text-decoration: none;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .player-wrap {
+      width: 100%;
+      max-width: 1100px;
+      aspect-ratio: 16 / 10;
+      margin: 16px auto;
+      background: #000;
     }
     embed, ruffle-player {
       display: block;
-      width: 100vw;
-      height: 100dvh;
-      max-width: 100%;
-      max-height: 100%;
-      touch-action: none;
+      width: 100%;
+      height: 100%;
     }
-    .top-btn {
-      position: fixed;
-      top: 10px;
-      z-index: 9999;
-      background: rgba(0, 0, 0, 0.6);
-      color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.4);
-      border-radius: 6px;
-      padding: 6px 10px;
-      font-family: sans-serif;
-      font-size: 13px;
-      text-decoration: none;
-      cursor: pointer;
+    .info {
+      max-width: 820px;
+      margin: 24px auto 48px;
+      padding: 0 16px;
+      line-height: 1.6;
+      color: #ccc;
     }
-    #dl-btn { left: 10px; }
-    #fs-btn { right: 10px; }
-    .seo-text {
-      position: absolute;
-      left: -9999px;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-    }
+    .info h1, .info h2 { color: #fff; }
   </style>
   <script>
     window.RufflePlayer = window.RufflePlayer || {};
@@ -64,12 +67,21 @@
   <script src="mobile-controls.js"></script>
 </head>
 <body>
-  <a id="dl-btn" class="top-btn" href="https://github.com/jacymbal20-debug/dangerous-invention/releases/tag/v1" target="_blank">⬇ Download .exe or .apk</a>
-  <button id="fs-btn" class="top-btn" onclick="document.documentElement.requestFullscreen?.()">⛶ Fullscreen</button>
-  <embed src="dangerous-invention.swf" width="100%" height="100%">
-  <div class="seo-text">
-    <h1>Dangerous Invention (A10 Flash Game)</h1>
-    <p>Play the classic 2013 laboratory escape puzzle game Dangerous Invention directly in your browser without Flash Player, or download the standalone Windows .exe from GitHub.</p>
-  </div>
+  <header class="topbar">
+    <a class="btn" href="https://github.com/jacymbal20-debug/dangerous-invention/releases/tag/v1" target="_blank" rel="noopener noreferrer">Download .exe or .apk</a>
+    <button class="btn" type="button" onclick="document.documentElement.requestFullscreen?.()">Fullscreen</button>
+  </header>
+
+  <main>
+    <div class="player-wrap">
+      <embed src="dangerous-invention.swf" width="100%" height="100%">
+    </div>
+    <section class="info">
+      <h1>Dangerous Invention</h1>
+      <p>Browser version of the 2013 laboratory escape puzzle game powered by the Ruffle Flash emulator, with optional standalone builds hosted on GitHub Releases.</p>
+      <h2>Controls &amp; Notes</h2>
+      <p>Use mouse or touch controls (via mobile-controls.js) to interact with objects and solve puzzles. Loading times depend on the .swf asset and Ruffle initialization.</p>
+    </section>
+  </main>
 </body>
 </html>
