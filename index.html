@@ -54,17 +54,6 @@
       color: #ccc;
     }
     .info h1, .info h2 { color: #fff; }
-    html.is-fullscreen .topbar,
-    html.is-fullscreen .info {
-      display: none;
-    }
-    html.is-fullscreen .player-wrap {
-      width: 100vw;
-      height: 100dvh;
-      max-width: none;
-      margin: 0;
-      aspect-ratio: auto;
-    }
   </style>
   <script>
     window.RufflePlayer = window.RufflePlayer || {};
@@ -80,7 +69,7 @@
 <body>
   <header class="topbar">
     <a class="btn" href="https://github.com/jacymbal20-debug/dangerous-invention/releases/tag/v1" target="_blank" rel="noopener noreferrer">Download .exe or .apk</a>
-    <button class="btn" type="button" onclick="toggleDocFullscreen()">Fullscreen</button>
+    <button class="btn" type="button" onclick="document.documentElement.requestFullscreen?.()">Fullscreen</button>
   </header>
 
   <main>
@@ -96,22 +85,16 @@
   </main>
 
   <script>
-    function toggleDocFullscreen() {
-      const root = document.documentElement;
-      if (document.fullscreenElement || document.webkitFullscreenElement) {
-        (document.exitFullscreen || document.webkitExitFullscreen)?.call(document);
-      } else {
-        (root.requestFullscreen || root.webkitRequestFullscreen)?.call(root);
-      }
+    const infoEl = document.querySelector(".info");
+    const originalInfoHtml = infoEl.innerHTML;
+
+    function updateInfoOnFullscreen() {
+      const isFullscreen = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+      infoEl.innerHTML = isFullscreen ? "<p>spierdalać</p>" : originalInfoHtml;
     }
 
-    function syncFullscreenClass() {
-      const active = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
-      document.documentElement.classList.toggle("is-fullscreen", active);
-    }
-
-    document.addEventListener("fullscreenchange", syncFullscreenClass);
-    document.addEventListener("webkitfullscreenchange", syncFullscreenClass);
+    document.addEventListener("fullscreenchange", updateInfoOnFullscreen);
+    document.addEventListener("webkitfullscreenchange", updateInfoOnFullscreen);
   </script>
 </body>
 </html>
